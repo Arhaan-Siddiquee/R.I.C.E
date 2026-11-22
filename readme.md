@@ -37,7 +37,7 @@
 [Why RegTrace](#-why-regtrace-exists) •
 [Walkthrough](#-product-walkthrough) •
 [Capabilities](#-key-capabilities) •
-[Architecture](#-how-it-works) •
+[How It Works](#%EF%B8%8F-how-it-works) •
 [Getting Started](#-getting-started) •
 [Evaluation](#-evaluation) •
 [Roadmap](#-roadmap)
@@ -93,7 +93,7 @@ A guided look at the end-to-end flow, from circular upload to audit-ready closur
 ### 2. AI extracts obligations with citations
 
 <div align="center">
-  <img src="docs/assets/upload-circular.gif" alt="AI extracting obligations with page-level citations" width="85%" />
+  <img src="docs/assets/obligation-extraction.gif" alt="AI extracting obligations with page-level citations" width="85%" />
   <p><i>Each obligation links back to the exact page and clause it came from. Unsupported claims are flagged <code>Needs Human Review</code>.</i></p>
 </div>
 
@@ -321,7 +321,7 @@ regtrace/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-org/regtrace.git
+git clone https://github.com/Arhaan-Siddiquee/regtrace.git
 cd regtrace
 ```
 
@@ -435,8 +435,7 @@ RegTrace treats evaluation as a first-class requirement. Retrieval and generatio
 - **Human review** of generated impact mappings
 - **Separate evaluation** of retrieval quality and generation quality
 
-Evaluation code and labeled sets live in [`eval/`](eval/).
-
+Evaluation code and labeled sets live in [`eval/`](./eval).
 ---
 
 ## 🔐 Security and Responsible AI
@@ -508,7 +507,8 @@ Phase 1 ──▶ Phase 2 ──▶ Phase 3 ──▶ Phase 4 ──▶ Phase 5 
 | **Sushil** | AI / RAG, retrieval, prompt engineering, evaluation, product narrative |
 | **Arhaan** | Backend, database, workflow, dashboard, security, deployment |
 
-[Sushil](https://github.com/sushil-username) • [Arhaan](https://github.com/arhaan-username)
+[Sushil](https://github.com/Sushil2k4) •
+[Arhaan](https://github.com/Arhaan-Siddiquee)
 
 </div>
 
@@ -544,3 +544,20 @@ Regulatory documents from the RBI, SEBI, or other sources may have their own usa
 > **AI proposes. Humans govern. Compliance remains non-negotiable.**
 
 </div>
+
+## 🧠 What Makes RegTrace Different
+
+Most AI compliance tools answer questions about regulations.
+
+RegTrace is designed to support the **operational workflow that follows**.
+
+| Generic RAG chatbot | RegTrace |
+|---|---|
+| Answers “What does this circular say?” | Identifies what must change, who must act, and by when |
+| Produces free-form text | Produces a structured impact matrix and remediation plan |
+| Often lacks traceability | Requires page-level or document-level citations |
+| Ends at the answer | Creates tasks, owners, deadlines, evidence requirements, and escalation |
+| Treats AI output as final | Keeps a human accountable for review and approval |
+| Difficult to audit | Maintains a traceable record from source to decision to evidence |
+
+RegTrace is not a compliance oracle. It is a governed compliance workflow layer.
