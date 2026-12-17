@@ -7,8 +7,10 @@ import secrets
 import sqlite3
 from pathlib import Path
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from psycopg.conninfo import make_conninfo
 
 from backend.app.agents.analysis import unsupported
 from backend.app.db.store import db, digest
@@ -19,6 +21,22 @@ from backend.app.workflow.review import Draft
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("RENDER", raising=False)
+    test_url = os.getenv("RICE_TEST_POSTGRES")
+    if test_url:
+        schema = "rice_test_" + secrets.token_hex(8)
+        with psycopg.connect(test_url) as conn:
+            conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+            conn.execute(
+                psycopg.sql.SQL("CREATE SCHEMA {}").format(
+                    psycopg.sql.Identifier(schema)
+                )
+            )
+        monkeypatch.setenv(
+            "DATABASE_URL",
+            make_conninfo(test_url, options=f"-c search_path={schema},public"),
+        )
     monkeypatch.setenv("RICE_DB", str(tmp_path / "isolated.sqlite"))
     monkeypatch.setenv("RICE_SYNC", "0")
     monkeypatch.setenv("RICE_ADMIN_PASSWORD", secrets.token_hex(24))
@@ -26,7 +44,16 @@ def client(tmp_path, monkeypatch):
     with TestClient(
         app, base_url="https://testserver", headers={"x-rice": "1"}
     ) as client:
-        yield client
+        try:
+            yield client
+        finally:
+            if test_url:
+                with psycopg.connect(test_url) as conn:
+                    conn.execute(
+                        psycopg.sql.SQL("DROP SCHEMA {} CASCADE").format(
+                            psycopg.sql.Identifier(schema)
+                        )
+                    )
 
 
 def login(client, name="admin"):
@@ -40,7 +67,15 @@ def login(client, name="admin"):
     )
 
 
+def test_ephemeral_disk_guard(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("RENDER", "true")
+    with pytest.raises(RuntimeError, match="DATABASE_URL"), db():
+        pass
+
+
 def test_session(client):
+    assert client.get("/live").is_success
     assert client.get("/health").is_success
     assert client.get("/api/workspace").status_code == 401
     assert client.post("/api/login", headers={"x-rice": "0"}).status_code == 403
@@ -93,11 +128,13 @@ def test_validation_and_trace(client):
         client.post("/api/import", json={"url": "https://localhost/"}).status_code
         == 422
     )
-    with db(True) as c:
-        with pytest.raises(sqlite3.IntegrityError):
-            c.execute("delete from audit")
-        with pytest.raises(sqlite3.IntegrityError):
-            c.execute("update audit set actor=''")
+    for statement in ("delete from audit", "update audit set actor=''"):
+        with (
+            pytest.raises((sqlite3.IntegrityError, psycopg.IntegrityError)),
+            db(True) as c,
+        ):
+            c.execute(statement)
+    with db() as c:
         prev = ""
         for row in c.execute("select * from audit order by id"):
             assert prev == row["previous"]
@@ -263,3 +300,15 @@ def test_deadline_and_exception_validation():
     assert excluded_conflict(draft)
     draft.requirement = "Verify the scope excluding MIIs"
     assert not excluded_conflict(draft)
+
+
+def test_restart_persistence(client):
+    from backend.app.core.auth import bootstrap
+    from backend.app.db.store import init
+
+    login(client)
+    initial = client.get("/api/audit").json()
+    init()
+    bootstrap()
+    assert client.get("/api/audit").json() == initial
+    assert len([a for a in initial if a["event"] == "bootstrap"]) == 1

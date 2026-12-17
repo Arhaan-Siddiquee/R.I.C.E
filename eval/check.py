@@ -25,6 +25,8 @@ CASES = [
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as folder:
+        os.environ.pop("DATABASE_URL", None)
+        os.environ.pop("RENDER", None)
         os.environ["RICE_DB"] = str(Path(folder) / "eval.sqlite")
         init()
         for regulator, url, query, expected in CASES:

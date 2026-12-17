@@ -13,6 +13,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from lxml import html
 
+from ..db.postgres import Postgres
 from ..db.store import audit, db, digest, now
 from ..retrieval.search import embed
 
@@ -22,7 +23,7 @@ FEEDS = {
 }
 LIMIT = 15 * 1024 * 1024
 lock = threading.Lock()
-parser_limit = threading.BoundedSemaphore(2)
+parser_limit = threading.BoundedSemaphore(1)
 
 
 def clean(s):
@@ -264,7 +265,7 @@ def ingest(actor, agency, title="", kind="circular", url=None, raw=None, prior=N
         if (
             prior
             and not c.execute(
-                "update documents set latest=0 where id=? and kind=? and agency=? and origin is ? and latest=1",
+                "update documents set latest=0 where id=? and kind=? and agency=? and origin is not distinct from ? and latest=1",
                 (prior, kind, agency, origin),
             ).rowcount
         ):
@@ -279,7 +280,7 @@ def ingest(actor, agency, title="", kind="circular", url=None, raw=None, prior=N
         ):
             raise ValueError("Source changed concurrently. Retry.")
         doc = c.execute(
-            "insert into documents(title,agency,kind,origin,url,reference,issued,at,hash,raw,format,previous,ocr) values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "insert into documents(title,agency,kind,origin,url,reference,issued,at,hash,raw,format,previous,ocr) values(?,?,?,?,?,?,?,?,?,?,?,?,?) returning id",
             (
                 title or url,
                 agency,
@@ -295,13 +296,18 @@ def ingest(actor, agency, title="", kind="circular", url=None, raw=None, prior=N
                 prior,
                 json.dumps(ocr),
             ),
-        ).lastrowid
-        for (page, body), v in zip(pieces, vectors):
-            cid = c.execute(
-                "insert into chunks(doc,page,body,vector) values(?,?,?,?)",
-                (doc, page, body, v.tobytes()),
-            ).lastrowid
-            c.execute("insert into terms(rowid,body) values(?,?)", (cid, body))
+        ).fetchone()[0]
+        if isinstance(c, Postgres):
+            c.executemany(
+                "insert into chunks(doc,page,body,vector) values(?,?,?,?::vector)",
+                (
+                    (doc, page, body, str(v.tolist()))
+                    for (page, body), v in zip(pieces, vectors)
+                ),
+            )
+        else:
+            save_sqlite_chunks(c, doc, pieces, vectors)
+
         audit(
             c,
             actor,
@@ -311,7 +317,7 @@ def ingest(actor, agency, title="", kind="circular", url=None, raw=None, prior=N
         )
         if origin:
             c.execute(
-                "insert or ignore into sources(url,agency,title,checked,next) values(?,?,?,?,?)",
+                "insert into sources(url,agency,title,checked,next) values(?,?,?,?,?) on conflict(url) do nothing",
                 (origin, agency, title, now(), time.time() + 86400),
             )
         return doc
@@ -327,7 +333,7 @@ def sync(batch=4):
                 items = discover(agency)
                 with db(True) as c:
                     c.executemany(
-                        "insert or ignore into sources(url,agency,title) values(?,?,?)",
+                        "insert into sources(url,agency,title) values(?,?,?) on conflict(url) do nothing",
                         [(url, agency, title) for url, title in items.items()],
                     )
             except Exception as exc:
@@ -335,7 +341,8 @@ def sync(batch=4):
                 error = str(exc)[:200]
             with db(True) as c:
                 c.execute(
-                    "insert or replace into feeds values(?,?,?)", (agency, now(), error)
+                    "insert into feeds values(?,?,?) on conflict(agency) do update set checked=excluded.checked,error=excluded.error",
+                    (agency, now(), error),
                 )
             with db() as c:
                 pending = c.execute(
@@ -365,3 +372,12 @@ def sync(batch=4):
                     )
     finally:
         lock.release()
+
+
+def save_sqlite_chunks(c, doc, pieces, vectors):
+    for (page, body), v in zip(pieces, vectors):
+        cid = c.execute(
+            "insert into chunks(doc,page,body,vector) values(?,?,?,?)",
+            (doc, page, body, v.tobytes()),
+        ).lastrowid
+        c.execute("insert into terms(rowid,body) values(?,?)", (cid, body))

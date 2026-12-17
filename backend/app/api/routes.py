@@ -144,9 +144,9 @@ def control(data: Control, user: User):
         )
         cid = c.execute(
             """insert into controls(name,owner,product,process,system,description,vector)
-          values(:name,:owner,:product,:process,:system,:description,:vector)""",
+          values(:name,:owner,:product,:process,:system,:description,:vector) returning id""",
             dict(**data.model_dump(), vector=v.tobytes()),
-        ).lastrowid
+        ).fetchone()[0]
         audit(c, actor, "registered_control", cid, data.model_dump())
 
 

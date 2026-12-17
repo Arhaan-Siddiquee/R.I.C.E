@@ -5,6 +5,7 @@ import threading
 import time
 from contextlib import asynccontextmanager
 
+import psycopg
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -86,9 +87,16 @@ async def bad_data(request, exc):
     return JSONResponse({"detail": str(exc)}, 422)
 
 
+@app.exception_handler(psycopg.IntegrityError)
 @app.exception_handler(sqlite3.IntegrityError)
 async def conflict(request, exc):
     return JSONResponse({"detail": "Duplicate or conflicting record"}, 409)
+
+
+@app.get("/live")
+def live():
+    # Frequent platform probes must not keep serverless PostgreSQL awake.
+    return {"status": "ok"}
 
 
 @app.get("/health")

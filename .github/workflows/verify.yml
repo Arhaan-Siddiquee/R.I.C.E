@@ -6,6 +6,17 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 18
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: rice_test
+        ports:
+          - 127.0.0.1:55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rice_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,6 +29,10 @@ jobs:
           python scripts/models.py
           mkdir -p frontend/dist
           python -m pytest -q backend/tests
+      - name: PostgreSQL and pgvector
+        env:
+          RICE_TEST_POSTGRES: postgresql://postgres@127.0.0.1:55432/rice_test
+        run: python -m pytest -q backend/tests
       - run: docker build -t rice:verify .
       - name: Start service and check the published UI
         run: |

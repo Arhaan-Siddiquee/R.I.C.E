@@ -79,18 +79,18 @@ def submit(c, actor, plan, model=None):
     result = c.execute(
         """insert into findings(citation,quote,obligation,timing,impact,action,requirement,control,policy,status,author,model,created)
     values(:citation,:quote,:obligation,:timing,:impact,:action,:requirement,:control,:policy,'PENDING_REVIEW',:author,:model,:created)
-    on conflict(citation,quote) do nothing""",
+    on conflict(citation,quote) do nothing returning id""",
         dict(**plan.model_dump(), author=actor, model=model, created=now()),
     )
-    if result.rowcount:
+    if row := result.fetchone():
         audit(
             c,
             actor,
             "draft",
-            result.lastrowid,
+            row[0],
             {"plan": plan.model_dump(), "model": model},
         )
-        return result.lastrowid
+        return row[0]
 
 
 def today():
@@ -132,9 +132,9 @@ def decide(actor, fid, decision):
                 dict(**plan.model_dump(), id=fid),
             )
             task = c.execute(
-                "insert into tasks(finding,due,owner,priority,status,reviewer) values(?,?,?,?,'IN_PROGRESS',?)",
+                "insert into tasks(finding,due,owner,priority,status,reviewer) values(?,?,?,?,'IN_PROGRESS',?) returning id",
                 (fid, decision.due.isoformat(), owner, decision.priority, actor),
-            ).lastrowid
+            ).fetchone()[0]
             audit(c, actor, "task_created", task, {"finding": fid, "owner": owner})
         else:
             state = {"reject": "REJECTED", "escalate": "ESCALATED"}[decision.decision]
@@ -152,9 +152,9 @@ def evidence(actor, tid, name, raw):
             raise HTTPException(409, "Task is not accepting evidence")
         sha = digest(raw)
         eid = c.execute(
-            "insert into evidence(task,author,at,name,hash,raw) values(?,?,?,?,?,?)",
+            "insert into evidence(task,author,at,name,hash,raw) values(?,?,?,?,?,?) returning id",
             (tid, actor, now(), name, sha, raw),
-        ).lastrowid
+        ).fetchone()[0]
         c.execute("update tasks set status='EVIDENCE_SUBMITTED' where id=?", (tid,))
         audit(
             c,

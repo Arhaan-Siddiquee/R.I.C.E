@@ -58,7 +58,9 @@ def login(data: Login, request: Request, response: Response):
             >= 12
         ):
             raise HTTPException(429, "Too many attempts. Wait five minutes.")
-        attempt = c.execute("insert into attempts values(?,?)", (ip, ts)).lastrowid
+        attempt = c.execute(
+            "insert into attempts(ip,at) values(?,?) returning rowid", (ip, ts)
+        ).fetchone()[0]
         row = c.execute(
             "select * from users where name=? and active=1", (data.name,)
         ).fetchone()
