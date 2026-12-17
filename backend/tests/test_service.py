@@ -231,3 +231,35 @@ def test_history_and_diff(client):
         == Path(os.environ["RICE_TEST_BASE"]).read_bytes()
     )
     assert {p["doc"] for p in client.get("/api/search?q=CSCRF").json()} == {after}
+
+
+def test_sebi_reference_formats():
+    from backend.app.ingestion.sources import reference
+
+    assert (
+        reference("CIRCULAR HO/47/16/13(18)2026-MRD-POD1/I/27778/2026 December")
+        == "HO/47/16/13(18)2026-MRD-POD1/I/27778/2026"
+    )
+    assert reference("SEBI/HO/ ITD-1/ITD_CSC_EXT/P/CIR/2025/96 June").endswith(
+        "2025/96"
+    )
+    assert reference("RBI/2025-26/51 DOR") == "RBI/2025-26/51"
+
+
+def test_deadline_and_exception_validation():
+    from backend.app.agents.analysis import excluded_conflict, timing_in
+
+    quote = "till August 31, 2025 to all REs, except Market Infrastructure Institutions (MIIs)"
+    assert timing_in(quote, "Not Specified") == "till August 31, 2025"
+    assert (
+        timing_in(quote + " and until June 30, 2025", "Not Specified")
+        == "Not Specified"
+    )
+    draft = Draft.model_construct(
+        quote=quote,
+        action="Review applicability",
+        requirement="Check if all MIIs received extension",
+    )
+    assert excluded_conflict(draft)
+    draft.requirement = "Verify the scope excluding MIIs"
+    assert not excluded_conflict(draft)

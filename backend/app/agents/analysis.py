@@ -60,7 +60,7 @@ Use only circular passage ids for citation. Include all applicable conditions an
 Use timing exactly as printed in that passage or 'Not Specified'.
 Map only directly related internal control and policy ids (integers), otherwise null.
 Write an imperative proposed remediation action and a concrete evidence requirement.
-Do not state legal conclusions, invent dates, owners, penalties, facts or new obligations.
+Never include excluded entities in proposed work. Preserve every exception. Copy timing including any explicit extension date, if present. Do not state legal conclusions, invent dates, owners, penalties, facts or new obligations.
 If unsupported return an empty findings array."""
     if local:
         instruction += " Return the single most relevant finding. Keep each proposed action and requirement under 25 words."
@@ -92,6 +92,7 @@ If unsupported return an empty findings array."""
                 if local:
                     item["quote"] = context["circular"][0]["text"]
                 item["obligation"] = item["quote"]
+                item["timing"] = timing_in(item["quote"], item["timing"])
                 linked = next(
                     (r for r in context["controls"] if r["id"] == item["control"]), None
                 )
@@ -116,6 +117,43 @@ If unsupported return an empty findings array."""
         ) from e
 
 
+def timing_in(quote, proposed):
+    # Only surface unambiguous verbatim timing. Never calculate the task due date.
+    dates = re.findall(
+        r"\b(?:till|until|by|on or before|with effect from)\s+(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+[A-Za-z]+\s+\d{4})\b",
+        quote,
+        re.IGNORECASE,
+    )
+    return dates[0] if proposed == "Not Specified" and len(dates) == 1 else proposed
+
+
+def excluded_conflict(plan):
+    # Fail closed when generated work re-includes groups named in an exception.
+    exception = re.search(
+        r"\b(?:except|excluding|other than)\b([^.;]+)", plan.quote, re.IGNORECASE
+    )
+    if not exception:
+        return False
+    names = re.findall(r"\b[A-Z]{2,}s?\b", exception[1])
+    for text in (plan.action, plan.requirement):
+        for sentence in re.split(r"[.;]", text):
+            positive = re.split(
+                r"\b(?:except|excluding|other than|exclude|excludes|exempt)\b",
+                sentence,
+                flags=re.IGNORECASE,
+            )[0]
+            if any(
+                re.search(
+                    r"\b" + re.escape(name.rstrip("s")) + r"s?\b",
+                    positive,
+                    re.IGNORECASE,
+                )
+                for name in names
+            ):
+                return True
+    return False
+
+
 def unsupported(plan):
     # Check material tokens independently of the model. Human review is still mandatory.
     claims = f"{plan.obligation} {plan.action} {plan.requirement}"
@@ -128,7 +166,7 @@ def unsupported(plan):
             )
         )
 
-    return bool(sensitive(claims) - sensitive(plan.quote))
+    return excluded_conflict(plan) or bool(sensitive(claims) - sensitive(plan.quote))
 
 
 def analyze(actor, doc, focus):

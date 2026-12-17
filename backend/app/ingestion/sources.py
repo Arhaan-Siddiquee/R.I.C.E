@@ -200,6 +200,14 @@ def blocks(pages):
                 yield page, " ".join(words[offset : offset + 145])
 
 
+def reference(header):
+    match = re.search(
+        r"\b(?:RBI/(?:[A-Z]+/)?\d{4}-\d{2}/\d+|SEBI/[\w./ -]{1,95}?/\d{4}/\d+|(?:SEBI/)?HO/[\w()/.-]+/I/\d+/\d{4})",
+        header,
+    )
+    return match[0] if match else None
+
+
 def ingest(actor, agency, title="", kind="circular", url=None, raw=None, prior=None):
     origin = url
     pages = None
@@ -232,9 +240,7 @@ def ingest(actor, agency, title="", kind="circular", url=None, raw=None, prior=N
     if not pieces or len(pieces) > 6000:
         raise ValueError("Unsupported document length")
     header = clean(pages[0])[:900]
-    ref = re.search(
-        r"(?:RBI/(?:[A-Z]+/)?\d{4}-\d{2}/\d+|SEBI/[\w./ -]{1,95}?/\d{4}/\d+)", header
-    )
+    ref = reference(header)
     issued = re.search(
         r"\b(?:[A-Z][a-z]{2,8} \d{1,2},? \d{4}|\d{1,2} [A-Z][a-z]{2,8},? \d{4})\b",
         header,
@@ -280,7 +286,7 @@ def ingest(actor, agency, title="", kind="circular", url=None, raw=None, prior=N
                 kind,
                 origin,
                 url,
-                ref[0] if ref else None,
+                ref,
                 issued[0] if issued else None,
                 now(),
                 sha,
