@@ -1,0 +1,15 @@
+*
+!backend
+!backend/app/**
+!backend/requirements.*
+!frontend
+!frontend/**
+!scripts
+!scripts/models.py
+**/node_modules
+**/__pycache__
+frontend/dist
+backend/tests
+**/.env*
+!docker
+!docker/start.py

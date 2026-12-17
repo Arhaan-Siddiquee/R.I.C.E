@@ -1,12 +1,12 @@
-# RegTrace Architecture
+# R.I.C.E. Architecture
 
-RegTrace is an AI-powered regulatory-change impact platform. It converts RBI/SEBI circulars into structured, source-cited impact assessments and routes remediation work through a human-governed workflow.
+R.I.C.E. is an AI-powered regulatory-change impact platform. It converts RBI/SEBI circulars into structured, source-cited impact assessments and routes remediation work through a human-governed workflow.
 
 ## Core Principle
 
 **AI proposes. Humans govern. Compliance remains non-negotiable.**
 
-RegTrace does not allow an organization to bypass regulation. The AI extracts obligations, maps impact, and drafts remediation actions. A compliance officer reviews and approves the interpretation, ownership, priorities, and implementation plan.
+R.I.C.E. does not allow an organization to bypass regulation. The AI extracts obligations, maps impact, and drafts remediation actions. A compliance officer reviews and approves the interpretation, ownership, priorities, and implementation plan.
 
 If an obligation is not remediated, it remains open, escalates, and produces an audit-ready exception record.
 
@@ -82,12 +82,10 @@ An overdue task becomes `OVERDUE` and remains open until evidence is validated.
 
 - Role-based access control for analysts, reviewers, control owners, and administrators.
 - Human-in-the-loop approval for high-impact compliance decisions.
-- Tenant-aware data separation.
+- Dedicated single-organization database and deployment.
 - No real customer data in the repository.
-- Synthetic internal documents for demonstration and testing.
+- No seed documents or public sign-up.
 - Audit logging for AI outputs and human decisions.
 - Prompt-injection defenses: document content is treated as untrusted input.
 
-## Prototype Boundary
-
-RegTrace is an MVP/prototype. It is not production-certified, regulator-approved, or deployed in a production enterprise environment. It does not provide legal advice or guarantee regulatory compliance.
+See [operations and limitations](readme.md) for deployment scope and verification.
