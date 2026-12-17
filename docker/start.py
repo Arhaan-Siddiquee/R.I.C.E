@@ -10,6 +10,9 @@ if os.getuid() == 0:
     os.setgroups([])
     os.setgid(user.pw_gid)
     os.setuid(user.pw_uid)
+    # libpq looks for optional TLS client files relative to HOME.
+    # setuid alone leaves the root process's environment in place.
+    os.environ.update(HOME=user.pw_dir, USER=user.pw_name, LOGNAME=user.pw_name)
 os.execvp(
     "uvicorn",
     [
