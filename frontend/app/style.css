@@ -245,53 +245,9 @@ button:disabled {
     clip-path: circle(145% at 86% 4%);
   }
 }
-.hero {
-  isolation: isolate;
-  text-align: center;
-  padding: clamp(60px, 6vw, 92px) 15px 0;
-  overflow: hidden;
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--line) 70%, transparent) 0.75px,
-    transparent 0.95px
-  );
-  background-size: 10px 10px;
-}
-.hero:before {
-  inset: 0;
-  width: 100%;
-  height: 80%;
-  background: radial-gradient(
-    ellipse at 50% 41%,
-    var(--bg) 18%,
-    transparent 76%
-  );
-  z-index: -1;
-  border: none;
-}
-.hero h1 {
-  font-size: clamp(48px, 6.3vw, 86px);
-  font-weight: 580;
-  line-height: 1;
-  letter-spacing: -0.078em;
-  margin: 21px 0;
-}
-.hero h1 span,
-.intro h2 span {
-  color: var(--fade);
-}
-.hero p {
-  font-size: clamp(16px, 1.45vw, 19px);
-  max-width: 550px;
-  margin: 0 auto 26px;
-  line-height: 1.5;
-}
-.hero .row {
-  justify-content: center;
-}
 small,
 .kicker,
-.eyebrow,
-.ticks {
+.eyebrow {
   font:
     11px/1.5 "Courier New",
     monospace;
@@ -324,41 +280,6 @@ small {
   height: 9px;
   background: var(--ink);
   margin-left: 4px;
-}
-.art {
-  height: clamp(208px, 22vw, 295px);
-  margin: 20px -15px 0;
-  mask-image: linear-gradient(transparent, black 18%);
-  pointer-events: none;
-  position: relative;
-  z-index: -1;
-}
-canvas {
-  width: 100%;
-  height: 100%;
-  animation:
-    rise 1s cubic-bezier(0.22, 0.68, 0.26, 1) both,
-    breathe 10s 1s ease-in-out infinite alternate;
-}
-@keyframes rise {
-  from {
-    transform: translateY(25%);
-    opacity: 0;
-  }
-}
-@keyframes breathe {
-  to {
-    transform: scale(1.035) rotate(1deg) translateY(1%);
-  }
-}
-.ticks {
-  position: absolute;
-  bottom: 18px;
-  left: 20px;
-  right: 20px;
-  display: flex;
-  justify-content: space-between;
-  color: var(--sub);
 }
 .stripe {
   height: 23px;
@@ -405,14 +326,6 @@ canvas {
 }
 .trio article:last-child {
   border: none;
-}
-.trio svg {
-  display: block;
-  margin: 44px auto 48px;
-  transition: transform 0.4s;
-}
-.trio article:hover svg {
-  transform: rotate(-8deg) scale(1.12);
 }
 .trio p,
 .intro p {
@@ -607,9 +520,6 @@ aside {
     border-bottom: 1px solid var(--line);
     border-right: none;
   }
-  .trio svg {
-    margin: 28px auto;
-  }
   #sources {
     flex-wrap: wrap;
   }
@@ -631,18 +541,6 @@ aside {
   }
 }
 @media (max-width: 540px) {
-  .hero {
-    padding-top: 54px;
-  }
-  .hero h1 {
-    font-size: 10.1vw;
-    letter-spacing: -0.067em;
-  }
-  .hero p {
-    font-size: 15px;
-    max-width: 340px;
-  }
-  .hero .row,
   .row {
     gap: 8px;
   }
@@ -657,13 +555,6 @@ aside {
   }
   .small {
     padding: 7px 10px;
-  }
-  .art {
-    height: 180px;
-    margin: 15px -45px 0;
-  }
-  .ticks {
-    display: none;
   }
   #sources {
     flex-direction: column;
@@ -696,7 +587,382 @@ aside {
     padding: 7px 10px;
   }
 }
+#home {
+  --accent: #ed481c;
+  --signal: #c33914;
+  width: min(1300px, 94%);
+}
+[data-theme="dark"] #home {
+  --accent: #ff663b;
+  --signal: #ff9168;
+}
+#home header {
+  padding-inline: 4%;
+  height: 82px;
+}
+#home nav a {
+  position: relative;
+}
+#home nav a:after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+#home nav a:hover:after {
+  transform: scaleX(1);
+}
+#home .primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #101010;
+}
+#home a svg:last-child {
+  transition: transform 0.3s;
+}
+#home a:hover svg:last-child {
+  transform: translate(3px, -2px);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: center;
+}
+.lead {
+  padding: 56px 4% 65px 9%;
+}
+.lead > * {
+  animation: lift 0.72s both cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+.lead h1 {
+  font-size: clamp(52px, 6.5vw, 92px);
+  letter-spacing: -0.08em;
+  line-height: 1.03;
+  margin: 34px 0 24px;
+  animation-delay: 0.1s;
+}
+.lead h1 span,
+.intro h2 span {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.065em;
+  font-size: 1.05em;
+}
+.lead p {
+  max-width: 425px;
+  line-height: 1.6;
+  font-size: clamp(16px, 1.35vw, 19px);
+  animation-delay: 0.2s;
+}
+.lead .row {
+  margin-top: 34px;
+  animation-delay: 0.3s;
+  flex-wrap: wrap;
+}
+#home .kicker {
+  border: none;
+  padding: 0;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+#home .kicker b,
+.eyebrow:before {
+  background: var(--accent);
+  color: white;
+}
+.plate {
+  position: relative;
+  overflow: hidden;
+  border-left: 1px solid var(--line);
+  background: radial-gradient(var(--line) 0.8px, transparent 1px) center/13px
+    13px;
+  padding: 20px 5% 24px;
+  text-align: center;
+}
+.plateHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.plateHead button {
+  padding: 7px;
+  border-radius: 50%;
+}
+.plateHead button svg {
+  width: 13px;
+  height: 13px;
+}
+.diagram,
+.diagram:hover {
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
+  perspective: 850px;
+}
+.diagram svg {
+  width: 100%;
+  height: auto;
+  max-width: 540px;
+  overflow: visible;
+  transform: rotateX(var(--pitch, 0deg)) rotateY(var(--tilt, 0deg));
+  transition: transform 0.45s ease-out;
+}
+.leaf,
+.locator {
+  transition:
+    transform 0.65s cubic-bezier(0.25, 0.8, 0.24, 1),
+    opacity 0.4s;
+}
+.float {
+  animation: drift 5s ease-in-out infinite;
+}
+.rosette {
+  animation: spin 32s linear infinite;
+}
+.beam {
+  animation: scan 4.5s ease-in-out infinite alternate;
+}
+.paused svg *,
+.offstage svg * {
+  animation-play-state: paused;
+}
+.layers {
+  display: flex;
+  justify-content: center;
+  margin: 14px auto;
+  gap: 0;
+}
+.layers button {
+  border-radius: 0;
+  box-shadow: none;
+  gap: 9px;
+  padding: 9px clamp(8px, 1.35vw, 20px);
+  font-size: 13px;
+}
+.layers button + button {
+  margin-left: -1px;
+}
+.layers span {
+  font: 11px monospace;
+  color: var(--signal);
+}
+.layers button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  z-index: 1;
+}
+.layers button[aria-pressed="true"] span {
+  color: #ff764c;
+}
+[data-theme="dark"] .layers button[aria-pressed="true"] span {
+  color: #b5300b;
+}
+.plate p {
+  font-size: 13px;
+  min-height: 21px;
+}
+.plate p span {
+  display: inline-block;
+  background: var(--bg);
+  animation: lift 0.4s both;
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(-6px);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+@keyframes scan {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(216px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#home .stripe {
+  height: 14px;
+}
+#home .intro {
+  padding: 5%;
+}
+#home #governance {
+  background: repeating-radial-gradient(
+    ellipse 35% 110% at 110% 50%,
+    transparent 0 6px,
+    var(--line) 6px 7px,
+    transparent 7px 10px
+  );
+  background-size: 35% 100%;
+  background-position: right;
+  background-repeat: no-repeat;
+}
+#home #governance p {
+  max-width: min(600px, 65%);
+}
+.seal {
+  height: 155px;
+  display: grid;
+  place-items: center;
+  margin: 20px 0;
+}
+.seal svg {
+  grid-area: 1/1;
+}
+.seal svg:first-child {
+  height: 130px;
+  width: 100%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 0.85;
+}
+.seal svg:last-child {
+  box-sizing: content-box;
+  padding: 10px;
+  background: var(--bg);
+  color: var(--signal);
+  border: 1px solid var(--line);
+}
+.seal g {
+  transform-origin: 88px 59px;
+  transform: rotate(var(--angle));
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.trio article:is(:hover, :focus) .seal g {
+  transform: rotate(calc(var(--angle) * 3 + 45deg));
+}
+.trio article:is(:hover, :focus) {
+  background: var(--soft);
+}
+@supports (animation-timeline: view()) {
+  #workflow article,
+  #governance h2 {
+    animation: lift linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+@media (max-width: 1000px) {
+  .lead {
+    padding-left: 6%;
+  }
+  .lead .button {
+    padding: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 800px) {
+  .hero {
+    grid-template-columns: 100%;
+  }
+  .lead {
+    padding: 48px 6%;
+    text-align: center;
+  }
+  .lead h1 {
+    font-size: clamp(40px, 10.8vw, 74px);
+    margin: 24px auto 18px;
+  }
+  .lead p {
+    margin: auto;
+    font-size: 15px;
+  }
+  .lead .row {
+    justify-content: center;
+    margin-top: 24px;
+  }
+  .plate {
+    border: none;
+    border-top: 1px solid var(--line);
+    padding: 14px 4% 18px;
+  }
+  .diagram svg {
+    max-width: 425px;
+  }
+  #home #governance {
+    background: none;
+  }
+  #home #governance p {
+    max-width: 100%;
+  }
+  #home .intro {
+    padding: 46px 6%;
+  }
+  #home header {
+    height: 65px;
+  }
+}
+@media (max-width: 420px) {
+  .layers button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 10px 7px;
+  }
+  .lead {
+    padding: 38px 3%;
+  }
+  .lead p {
+    max-width: 94%;
+  }
+  .lead .button {
+    font-size: 12px;
+    padding: 10px 7px;
+    gap: 4px;
+  }
+  #home .kicker {
+    font-size: 9px;
+  }
+  .plate p {
+    font-size: 12px;
+  }
+}
+
+.selected .signed,
+.selected .marked {
+  stroke-dasharray: 220;
+  animation: ink 1.1s ease-out both;
+}
+@keyframes ink {
+  from {
+    stroke-dashoffset: 220;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .plateHead button {
+    visibility: hidden;
+  }
+  .diagram svg {
+    transform: none;
+  }
   *,
   *:after,
   *:before,
